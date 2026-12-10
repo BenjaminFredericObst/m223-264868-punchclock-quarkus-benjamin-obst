@@ -32,8 +32,8 @@ public class CategoryController {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Index all Categories.", description = "Returns a list of all categories.")
-    public List<Category> index() {
-        return categoryService.findAll();
+    public List<CategoryDto> index() {
+        return categoryService.findAll().stream().map(CategoryController::toDto).toList();
     }
 
     @POST

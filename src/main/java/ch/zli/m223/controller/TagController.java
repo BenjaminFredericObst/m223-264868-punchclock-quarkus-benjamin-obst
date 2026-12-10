@@ -30,8 +30,8 @@ public class TagController {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Index all Tags", description = "Return a list of all Tags")
-    public List<Tag> index() {
-        return tagService.findAll();
+    public List<TagDto> index() {
+        return tagService.findAll().stream().map(TagController::toDto).toList();
     }
 
     @POST

@@ -26,11 +26,12 @@ public class TagService {
 
     @Transactional
     public Tag updateTag(Long id, Tag tag) {
-        Tag existingTag = tagRepository.findById(id);
 
         if (tag == null || tag.getTitle() == null) {
             throw new NotFoundException("Must contain Tag and title");
         }
+
+        Tag existingTag = tagRepository.findById(id);
 
         if (existingTag == null) {
             throw new NotFoundException("Tag not found");

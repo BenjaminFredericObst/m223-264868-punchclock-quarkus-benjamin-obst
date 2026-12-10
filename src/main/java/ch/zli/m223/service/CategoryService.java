@@ -26,14 +26,14 @@ public class CategoryService {
 
     @Transactional
     public Category updateCategory(long id, Category category) {
-
-        Category existingCategory = categoryRepository.findById(id);
             
         if (category == null || category.getTitle() == null) {
             throw new NotFoundException("Must contain category and title");
         }
 
-        if (categoryRepository.findById(id) == null) {
+        Category existingCategory = categoryRepository.findById(id);
+
+        if (existingCategory == null) {
             throw new NotFoundException("Category not found");
         }
 
