@@ -45,20 +45,28 @@ public class EntryService {
     @Transactional
     public Entry updateEntry(long id, Entry entry, Long categoryId, List<Long> tagIds) {
         if (entry == null || entry.getCheckIn() == null || entry.getCheckOut() == null) {
-            throw new NotFoundException("Entry, checkIn and checkOut are required");
+            throw new BadRequestException("Entry, checkIn and checkOut are required");
         }
-        
+
         Entry existingEntry = entryRepository.findById(id);
 
         if (existingEntry == null) {
             throw new NotFoundException("Entry not found");
         }
 
-        entry.setCategory(findCategory(categoryId));
-        entry.setTags(findTags(tagIds));
+        existingEntry.setCategory(findCategory(categoryId));
+        existingEntry.setTags(findTags(tagIds));
         existingEntry.setCheckIn(entry.getCheckIn());
         existingEntry.setCheckOut(entry.getCheckOut());
         return existingEntry;
+    }
+
+    public Entry findById(long id) {
+        Entry entry = entryRepository.findById(id);
+        if (entry == null) {
+            throw new NotFoundException("Entry not found");
+        }
+        return entry;
     }
 
     @Transactional
@@ -70,19 +78,19 @@ public class EntryService {
 
     private List<Tag> findTags(List<Long> tagIds) {
         if (tagIds == null) {
-            throw new BadRequestException("TagIds are required");
+            return List.of();
         }
 
         List<Tag> existingTags = new ArrayList<>(tagIds.size());
 
         for (Long tagId : tagIds) {
             if (tagId == null) {
-                throw new NotFoundException("Could not find Tag");
+                throw new BadRequestException("tagIds must not contain null");
             }
 
             Tag existingTag = tagRepository.findById(tagId);
             if (existingTag == null) {
-                throw new NotFoundException("Could not find Tag");
+                throw new NotFoundException("Tag not found: " + tagId);
             }
 
             existingTags.add(existingTag);
@@ -92,15 +100,15 @@ public class EntryService {
 
     }
 
-    private Category findCategory(Long categoryId){
+    private Category findCategory(Long categoryId) {
         if (categoryId == null) {
-            throw new BadRequestException("categoryId is Required");
+            return null;
         }
 
         Category existingCategory = categoryRepository.findById(categoryId);
 
         if (existingCategory == null) {
-            throw new NotFoundException("Could not find Category");
+            throw new NotFoundException("Category not found: " + categoryId);
         }
 
         return existingCategory;
