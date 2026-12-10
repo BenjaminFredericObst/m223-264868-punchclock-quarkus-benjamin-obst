@@ -79,6 +79,7 @@ public class EntryController {
         }
 
         EntryDto dto = new EntryDto();
+        dto.setId(entry.getId());
         dto.setCheckIn(entry.getCheckIn());
         dto.setCheckOut(entry.getCheckOut());
         return dto;
