@@ -1,21 +1,39 @@
 package ch.zli.m223.service;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import ch.zli.m223.model.Entry;
+import ch.zli.m223.model.Category;
+import ch.zli.m223.model.Tag;
 import ch.zli.m223.repository.EntryRepository;
+import ch.zli.m223.repository.CategoryRepository;
+import ch.zli.m223.repository.TagRepository;
 
 @ApplicationScoped
 public class EntryService {
     @Inject
     private EntryRepository entryRepository;
 
+    @Inject
+    private CategoryRepository categoryRepository;
+
+    @Inject
+    private TagRepository tagRepository;
+
     @Transactional
-    public Entry createEntry(Entry entry) {
+    public Entry createEntry(Entry entry, Long categoryId, List<Long> tagIds) {
+        if (entry == null) {
+            throw new BadRequestException("Entry is required");
+        }
+
+        entry.setCategory(findCategory(categoryId));
+        entry.setTags(findTags(tagIds));
         entryRepository.persist(entry);
         return entry;
     }
@@ -25,18 +43,19 @@ public class EntryService {
     }
 
     @Transactional
-    public Entry updateEntry(long id, Entry entry) {
-
-        Entry existingEntry = entryRepository.findById(id);
-            
+    public Entry updateEntry(long id, Entry entry, Long categoryId, List<Long> tagIds) {
         if (entry == null || entry.getCheckIn() == null || entry.getCheckOut() == null) {
-            throw new NotFoundException("Must contain CheckIn and Checentry == null || entry.getCheckIn()kOut");
+            throw new NotFoundException("Entry, checkIn and checkOut are required");
         }
+        
+        Entry existingEntry = entryRepository.findById(id);
 
-        if (entryRepository.findById(id) == null) {
+        if (existingEntry == null) {
             throw new NotFoundException("Entry not found");
         }
 
+        entry.setCategory(findCategory(categoryId));
+        entry.setTags(findTags(tagIds));
         existingEntry.setCheckIn(entry.getCheckIn());
         existingEntry.setCheckOut(entry.getCheckOut());
         return existingEntry;
@@ -47,5 +66,43 @@ public class EntryService {
         if (!entryRepository.deleteById(id)) {
             throw new NotFoundException("Entry not found");
         }
+    }
+
+    private List<Tag> findTags(List<Long> tagIds) {
+        if (tagIds == null) {
+            throw new BadRequestException("TagIds are required");
+        }
+
+        List<Tag> existingTags = new ArrayList<>(tagIds.size());
+
+        for (Long tagId : tagIds) {
+            if (tagId == null) {
+                throw new NotFoundException("Could not find Tag");
+            }
+
+            Tag existingTag = tagRepository.findById(tagId);
+            if (existingTag == null) {
+                throw new NotFoundException("Could not find Tag");
+            }
+
+            existingTags.add(existingTag);
+        }
+
+        return existingTags;
+
+    }
+
+    private Category findCategory(Long categoryId){
+        if (categoryId == null) {
+            throw new BadRequestException("categoryId is Required");
+        }
+
+        Category existingCategory = categoryRepository.findById(categoryId);
+
+        if (existingCategory == null) {
+            throw new NotFoundException("Could not find Category");
+        }
+
+        return existingCategory;
     }
 }
