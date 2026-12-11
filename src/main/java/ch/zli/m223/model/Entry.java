@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
+import io.smallrye.mutiny.operators.multi.replay.AppendOnlyReplayList;
+
 import java.time.LocalDateTime;
 import java.util.LinkedList;
 import java.util.List;
@@ -30,6 +32,10 @@ public class Entry {
             joinColumns = @JoinColumn(name = "entry_id"), 
             inverseJoinColumns = @JoinColumn(name = "tag_id"))
   private List<Tag> tags = new LinkedList<>();
+
+  @ManyToOne
+  @JoinColumn(name = "application_user_id")
+  public ApplicationUser applicationUser;
 
   public Long getId() {
     return id;
@@ -69,5 +75,13 @@ public class Entry {
 
   public void setTags(List<Tag> tags) {
     this.tags = tags == null ? new LinkedList<>() : new LinkedList<>(tags);
+  }
+
+  public ApplicationUser getApplicationUser() {
+    return applicationUser;
+  }
+
+  public void setApplicationUser(ApplicationUser applicationUser) {
+    this.applicationUser = applicationUser;
   }
 }

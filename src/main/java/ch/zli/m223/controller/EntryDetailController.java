@@ -11,6 +11,7 @@ import ch.zli.m223.model.Category;
 import ch.zli.m223.model.Entry;
 import ch.zli.m223.model.Tag;
 import ch.zli.m223.service.EntryService;
+import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.GET;
@@ -20,6 +21,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
 @Path("/entry-details")
+@Authenticated
 @org.eclipse.microprofile.openapi.annotations.tags.Tag(
         name = "Entry details",
         description = "Detailed view of time entries")

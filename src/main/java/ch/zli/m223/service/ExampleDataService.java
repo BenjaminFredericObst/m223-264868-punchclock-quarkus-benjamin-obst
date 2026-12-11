@@ -5,9 +5,12 @@ import java.util.List;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import ch.zli.m223.model.ApplicationUser;
 import ch.zli.m223.model.Category;
 import ch.zli.m223.model.Entry;
+import ch.zli.m223.model.Role;
 import ch.zli.m223.model.Tag;
+import ch.zli.m223.repository.ApplicationUserRepository;
 import ch.zli.m223.repository.CategoryRepository;
 import ch.zli.m223.repository.EntryRepository;
 import ch.zli.m223.repository.TagRepository;
@@ -31,6 +34,12 @@ public class ExampleDataService {
     @Inject
     CategoryRepository categoryRepository;
 
+    @Inject
+    ApplicationUserRepository applicationUserRepository;
+
+    @Inject
+    RoleService roleService;
+
     void start(@Observes StartupEvent event) {
         if (!enabled) {
             return;
@@ -44,6 +53,11 @@ public class ExampleDataService {
 
     @Transactional
     public void createExampleData() {
+        Role userRole = roleService.ensureRoleExists("User");
+        Role adminRole = roleService.ensureRoleExists("Admin");
+        createExampleUser("demo-user", "demo-user-password", userRole);
+        createExampleUser("demo-admin", "demo-admin-password", adminRole);
+
         Category work = new Category();
         work.setTitle("Work");
         categoryRepository.persist(work);
@@ -73,5 +87,17 @@ public class ExampleDataService {
         entry2.setCategory(personal);
         entry2.setTags(List.of(meeting));
         entryRepository.persist(entry2);
+    }
+
+    private void createExampleUser(String username, String password, Role role) {
+        if (applicationUserRepository.findByUsername(username).isPresent()) {
+            return;
+        }
+
+        ApplicationUser user = new ApplicationUser();
+        user.setUsername(username);
+        user.setPassword(password);
+        user.setRoles(List.of(role));
+        applicationUserRepository.persist(user);
     }
 }
