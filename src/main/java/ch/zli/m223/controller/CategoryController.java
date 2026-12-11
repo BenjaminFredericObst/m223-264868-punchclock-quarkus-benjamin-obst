@@ -20,9 +20,11 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import ch.zli.m223.dto.CategoryDto;
 import ch.zli.m223.model.Category;
 import ch.zli.m223.service.CategoryService;
+import io.quarkus.security.Authenticated;
 import io.smallrye.common.constraint.NotNull;
 
 @Path("/categories")
+@Authenticated
 @Tag(name = "Categories", description = "Handling of categories")
 public class CategoryController {
 

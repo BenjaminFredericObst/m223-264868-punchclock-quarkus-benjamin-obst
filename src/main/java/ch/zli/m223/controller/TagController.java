@@ -7,6 +7,7 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 import ch.zli.m223.dto.TagDto;
 import ch.zli.m223.model.Tag;
 import ch.zli.m223.service.TagService;
+import io.quarkus.security.Authenticated;
 import io.smallrye.common.constraint.NotNull;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -21,6 +22,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/tags")
+@Authenticated
 @org.eclipse.microprofile.openapi.annotations.tags.Tag(name = "Tags", description = "Handling of tags")
 public class TagController {
 

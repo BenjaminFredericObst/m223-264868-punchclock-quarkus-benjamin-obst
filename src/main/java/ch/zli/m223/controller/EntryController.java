@@ -22,9 +22,11 @@ import ch.zli.m223.dto.EntryDto;
 import ch.zli.m223.model.Entry;
 import ch.zli.m223.model.Tag;
 import ch.zli.m223.service.EntryService;
+import io.quarkus.security.Authenticated;
 import io.smallrye.common.constraint.NotNull;
 
 @Path("/entries")
+@Authenticated
 @org.eclipse.microprofile.openapi.annotations.tags.Tag(name = "Entries", description = "Handling of entries")
 public class EntryController {
 
