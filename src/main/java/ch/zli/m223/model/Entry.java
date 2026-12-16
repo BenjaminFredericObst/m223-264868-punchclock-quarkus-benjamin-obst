@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-import io.smallrye.mutiny.operators.multi.replay.AppendOnlyReplayList;
-
 import java.time.LocalDateTime;
 import java.util.LinkedList;
 import java.util.List;

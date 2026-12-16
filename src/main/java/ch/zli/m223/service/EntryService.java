@@ -9,6 +9,7 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import ch.zli.m223.model.Entry;
+import ch.zli.m223.dto.TimeSummaryDto;
 import ch.zli.m223.model.Category;
 import ch.zli.m223.model.Tag;
 import ch.zli.m223.repository.EntryRepository;
@@ -25,6 +26,9 @@ public class EntryService {
 
     @Inject
     private TagRepository tagRepository;
+
+    @Inject
+    private TimeSummaryService timeSummaryService;
 
     @Transactional
     public Entry createEntry(Entry entry, Long categoryId, List<Long> tagIds) {
@@ -74,6 +78,10 @@ public class EntryService {
         if (!entryRepository.deleteById(id)) {
             throw new NotFoundException("Entry not found");
         }
+    }
+
+    public List<TimeSummaryDto> getTimeSummaries() {
+        return timeSummaryService.calculateSummaryPerDay(entryRepository.listAll());
     }
 
     private List<Tag> findTags(List<Long> tagIds) {
